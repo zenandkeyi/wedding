@@ -581,19 +581,6 @@
     font-size:1.3rem;
     margin-bottom:0.8rem;
   }
-  .already-text{
-    font-size:0.9rem;
-    line-height:1.7;
-    color:var(--charcoal);
-    margin-bottom:0.6rem;
-  }
-  .already-meta{
-    font-size:0.8rem;
-    letter-spacing:0.04em;
-    color:var(--charcoal);
-    opacity:0.75;
-    margin-bottom:1.2rem;
-  }
   .already-note{ margin:0 auto; max-width:340px; }
 
   /* ============ SUCCESS MODAL ============ */
@@ -652,8 +639,8 @@
     width:48px;
     height:48px;
     border-radius:50%;
-    border:1.5px solid var(--sage);
-    color:var(--sage);
+    background:rgba(122,138,101,0.15);
+    color:var(--olive);
     flex-shrink:0;
   }
   .success-heading{
@@ -927,8 +914,6 @@
         </svg>
       </span>
       <h3 class="already-heading">You&rsquo;ve Already Responded</h3>
-      <p class="already-text" id="already-text"></p>
-      <p class="already-meta">12<sup>th</sup> December 2026 &middot; Loft 29, Penang</p>
       <p class="field-note already-note">Need to change your response? Please reach out to us directly.</p>
     </div>
   </div>
@@ -1072,7 +1057,6 @@
   const successModalClose = document.getElementById('success-modal-close');
   const successModalBackdrop = document.getElementById('success-modal-backdrop');
   const rsvpAlready = document.getElementById('rsvp-already');
-  const alreadyText = document.getElementById('already-text');
 
   /* ---------- RSVP: remember a submission per link so the same
      invite link shows a reminder instead of the form once it's
@@ -1097,10 +1081,6 @@
   }
 
   function showAlreadyResponded(record){
-    const isAttending = record && record.attending === 'Joyfully Accepts';
-    alreadyText.textContent = isAttending
-      ? 'Thank you, we\u2019ve received your RSVP and can\u2019t wait to celebrate with you!'
-      : 'Thank you, we\u2019ve received your response. We\u2019ll miss celebrating with you.';
     form.style.display = 'none';
     rsvpAlready.style.display = 'block';
   }

@@ -561,6 +561,41 @@
     border-left:3px solid var(--maroon);
   }
 
+  /* ============ RSVP: already responded ============ */
+  .rsvp-already{
+    text-align:center;
+    border-top:3px solid var(--sage);
+  }
+  .already-icon{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    background:rgba(122,138,101,0.15);
+    color:var(--olive);
+    margin-bottom:1.2rem;
+  }
+  .already-heading{
+    font-size:1.3rem;
+    margin-bottom:0.8rem;
+  }
+  .already-text{
+    font-size:0.9rem;
+    line-height:1.7;
+    color:var(--charcoal);
+    margin-bottom:0.6rem;
+  }
+  .already-meta{
+    font-size:0.8rem;
+    letter-spacing:0.04em;
+    color:var(--charcoal);
+    opacity:0.75;
+    margin-bottom:1.2rem;
+  }
+  .already-note{ margin:0 auto; max-width:340px; }
+
   /* ============ SUCCESS MODAL ============ */
   .success-modal{
     position:fixed;
@@ -884,6 +919,18 @@
       <button type="submit" class="submit-btn" id="submit-btn">Submit</button>
       <p class="form-msg" id="form-msg"></p>
     </form>
+
+    <div class="rsvp-form rsvp-already reveal" id="rsvp-already" style="display:none;">
+      <span class="already-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M4 12.5L9.5 18L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <h3 class="already-heading">You&rsquo;ve Already Responded</h3>
+      <p class="already-text" id="already-text"></p>
+      <p class="already-meta">12<sup>th</sup> December 2026 &middot; Loft 29, Penang</p>
+      <p class="field-note already-note">Need to change your response? Please reach out to us directly.</p>
+    </div>
   </div>
 </section>
 
@@ -1024,6 +1071,42 @@
   const successModalText = document.getElementById('success-modal-text');
   const successModalClose = document.getElementById('success-modal-close');
   const successModalBackdrop = document.getElementById('success-modal-backdrop');
+  const rsvpAlready = document.getElementById('rsvp-already');
+  const alreadyText = document.getElementById('already-text');
+
+  /* ---------- RSVP: remember a submission per link so the same
+     invite link shows a reminder instead of the form once it's
+     already been used. Keyed on the link's own query string, so
+     each guest's personalized link is tracked independently. This
+     lives in localStorage on the guest's own device/browser, so it
+     won't stop someone from submitting again from a different
+     device, but it prevents the accidental repeat taps/reopens that
+     were causing duplicate submissions. */
+  const rsvpStorageKey = 'rsvp_submitted_' + (window.location.search || 'default');
+
+  function getStoredRsvp(){
+    try {
+      const raw = localStorage.getItem(rsvpStorageKey);
+      return raw ? JSON.parse(raw) : null;
+    } catch (err) { return null; }
+  }
+
+  function storeRsvp(record){
+    try { localStorage.setItem(rsvpStorageKey, JSON.stringify(record)); }
+    catch (err) { /* localStorage unavailable, e.g. private mode */ }
+  }
+
+  function showAlreadyResponded(record){
+    const isAttending = record && record.attending === 'Joyfully Accepts';
+    alreadyText.textContent = isAttending
+      ? 'Thank you, we\u2019ve received your RSVP and can\u2019t wait to celebrate with you!'
+      : 'Thank you, we\u2019ve received your response. We\u2019ll miss celebrating with you.';
+    form.style.display = 'none';
+    rsvpAlready.style.display = 'block';
+  }
+
+  const existingRsvp = getStoredRsvp();
+  if (existingRsvp) showAlreadyResponded(existingRsvp);
 
   /* ---------- RSVP: show guest count only when accepting ---------- */
   const attendingSelect = document.getElementById('attending');
@@ -1166,6 +1249,8 @@
     successModal.setAttribute('aria-hidden', 'true');
     submitBtn.disabled = false;
     submitBtn.textContent = 'Submit';
+    const justSubmitted = getStoredRsvp();
+    if (justSubmitted) showAlreadyResponded(justSubmitted);
   }
 
   successModalClose.addEventListener('click', closeSuccessModal);
@@ -1275,6 +1360,7 @@
        block is skipped and the real fetch() below runs instead. */
     if (RSVP_ENDPOINT.indexOf('PASTE_YOUR') !== -1){
       setTimeout(function(){
+        storeRsvp({ attending: document.getElementById('attending').value, timestamp: Date.now() });
         form.reset();
         guestCountField.style.display = 'none';
         guestCountSelect.removeAttribute('required');
@@ -1295,6 +1381,7 @@
         body: formData
       });
 
+      storeRsvp({ attending: document.getElementById('attending').value, timestamp: Date.now() });
       form.reset();
       guestCountField.style.display = 'none';
       guestCountSelect.removeAttribute('required');
